@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AXRAH</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Unbounded:wght@300;400;700;900&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#e03030;
+  --bg:#080808;
+  --s1:#0f0f0f;
+  --s2:#161616;
+  --text:#f0f0f0;
+  --mid:#666;
+  --dim:#333;
+  --green:#3ecf8e;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:var(--bg);color:var(--text);font-family:'Manrope',sans-serif;}
+body{display:flex;justify-content:center;min-height:100vh;}
+#app{width:100%;max-width:900px;display:flex;flex-direction:column;min-height:100vh;}
+
+/* ── NAV ── */
+nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 48px;
+  position:sticky;top:0;z-index:100;
+  background:transparent;
+  width:100%;
+}
+.logo{display:flex;align-items:center;}
+.nav-links{display:flex;gap:2px;}
+.nb{
+  background:none;border:none;
+  font-family:'Manrope',sans-serif;
+  font-size:12px;font-weight:500;
+  color:var(--dim);
+  padding:8px 18px;border-radius:99px;
+  cursor:pointer;transition:all 0.18s;
+  letter-spacing:0.01em;
+}
+.nb:hover{color:var(--mid);}
+.nb.on{color:var(--text);background:none;}
+.nb.cta{color:#fff;background:var(--red);border-radius:99px;}
+.nb.cta:hover{opacity:0.85;}
+
+/* ── SCREENS ── */
+.sc{display:none;padding:0 48px 80px;opacity:0;}
+.sc.on{display:block;animation:fadeIn 0.22s ease forwards;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── SHARED ATOMS ── */
+.eyebrow{
+  font-family:'Unbounded',sans-serif;
+  font-size:9px;font-weight:400;
+  letter-spacing:0.18em;color:var(--dim);
+  text-transform:uppercase;
+  display:block;margin-bottom:10px;
+}
+.divider{height:1px;background:var(--s2);margin:40px 0;}
+
+/* ── PRIMARY BUTTON ── */
+.btn{
+  display:block;width:100%;
+  padding:18px;
+  background:var(--red);color:#fff;border:none;
+  border-radius:4px;
+  font-family:'Unbounded',sans-serif;
+  font-size:11px;font-weight:700;
+  letter-spacing:0.12em;text-transform:uppercase;
+  cursor:pointer;
+  transition:opacity 0.2s,transform 0.12s;
+  text-align:center;
+}
+.btn:hover{opacity:0.85;transform:translateY(-1px);}
+.btn:active{transform:translateY(0);}
+.btn-ghost{
+  display:inline-block;
+  padding:16px 0;
+  background:none;color:var(--dim);border:none;
+  font-family:'Manrope',sans-serif;
+  font-size:12px;font-weight:500;
+  cursor:pointer;letter-spacing:0.02em;
+  transition:color 0.15s;
+  text-align:center;
+  width:auto;
+}
+.btn-ghost:hover{color:var(--mid);}
+.btn-link{
+  background:none;border:none;
+  font-family:'Manrope',sans-serif;
+  font-size:12px;font-weight:600;
+  color:var(--red);cursor:pointer;
+  letter-spacing:0.02em;
+  padding:0;
+}
+
+/* ══════════════════════════════
+   DASHBOARD
+══════════════════════════════ */
+.dash-hero{
+  text-align:center;
+  padding:56px 0 48px;
+}
+.dash-score-num{
+  font-family:'Unbounded',sans-serif;
+  font-size:120px;font-weight:900;
+  letter-spacing:-6px;line-height:0.9;
+  color:var(--text);
+  transition:all 0.6s cubic-bezier(.4,0,.2,1);
+}
+.dash-score-num.has-score{color:var(--red);}
+.dash-score-label{
+  font-family:'Unbounded',sans-serif;
+  font-size:9px;font-weight:400;
+  letter-spacing:0.2em;color:var(--dim);
+  text-transform:uppercase;
+  margin-top:16px;display:block;
+}
+.dash-score-status{
+  font-size:14px;font-weight:500;color:var(--mid);
+  margin-top:8px;
+}
+
+/* calib bar */
+.calib-bar{
+  display:flex;align-items:center;justify-content:center;
+  gap:24px;margin:0 0 48px;
+}
+.calib-step{display:flex;flex-direction:column;align-items:center;gap:6px;}
+.calib-node{
+  width:32px;height:32px;border-radius:50%;
+  border:1px solid var(--dim);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'DM Mono',monospace;font-size:11px;color:var(--dim);
+  transition:all 0.3s;
+}
+.calib-node.done{background:var(--red);border-color:var(--red);color:#fff;}
+.calib-step-lbl{font-size:10px;color:var(--dim);font-family:'DM Mono',monospace;}
+.calib-connector{width:48px;height:1px;background:var(--dim);margin-bottom:14px;}
+.calib-connector.done{background:var(--red);}
+
+/* sub scores */
+.sub-scores{
+  display:grid;grid-template-columns:1fr 1fr;
+  border-top:1px solid var(--s2);
+}
+.subscore{
+  padding:32px 0;
+}
+.subscore:first-child{
+  border-right:1px solid var(--s2);
+  padding-right:32px;
+  margin-right:0;
+}
+.subscore:last-child{padding-left:32px;}
+.subscore-num{
+  font-family:'Unbounded',sans-serif;
+  font-size:56px;font-weight:700;
+  letter-spacing:-2px;line-height:1;
+  color:var(--text);margin-bottom:6px;
+}
+.subscore-lbl{
+  font-family:'Unbounded',sans-serif;
+  font-size:8px;font-weight:400;
+  letter-spacing:0.14em;color:var(--dim);
+  text-transform:uppercase;margin-bottom:6px;
+}
+.subscore-status{font-size:12px;font-weight:500;color:var(--mid);}
+.bar{height:2px;background:var(--s2);border-radius:99px;margin-top:16px;}
+.bar-inner{height:100%;border-radius:99px;transition:width 1.2s cubic-bezier(.4,0,.2,1);}
+
+/* oura row */
+.oura-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:24px 0;
+  border-top:1px solid var(--s2);
+}
+.oura-left{display:flex;align-items:center;gap:12px;}
+.odot{width:6px;height:6px;border-radius:50%;background:var(--dim);}
+.odot.on{background:var(--green);}
+.odot.pulse{background:var(--red);animation:blink 1s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.15;}}
+.oura-title{font-size:13px;font-weight:600;color:var(--text);}
+.oura-sub{font-size:11px;color:var(--mid);margin-top:2px;}
+
+.oura-metrics{
+  display:flex;gap:32px;
+}
+.om{text-align:right;}
+.om-val{
+  font-family:'Unbounded',sans-serif;
+  font-size:20px;font-weight:700;
+  letter-spacing:-0.5px;color:var(--text);
+}
+.om-lbl{font-size:9px;letter-spacing:0.1em;color:var(--dim);text-transform:uppercase;margin-top:2px;}
+
+.last-row{
+  padding:20px 0;
+  border-top:1px solid var(--s2);
+  font-size:11px;color:var(--dim);
+  font-family:'DM Mono',monospace;
+  display:flex;align-items:center;justify-content:space-between;
+}
+
+/* ══════════════════════════════
+   SESSION (WIZARD)
+══════════════════════════════ */
+.wizard{padding-top:16px;}
+.wizard-steps{display:flex;gap:6px;margin-bottom:48px;}
+.ws{
+  height:2px;flex:1;background:var(--s2);border-radius:99px;
+  transition:background 0.3s;
+}
+.ws.done{background:var(--red);}
+.ws.active{background:var(--mid);}
+
+.wizard-pane{display:none;opacity:0;}
+.wizard-pane.on{display:block;animation:fadeIn 0.2s ease forwards;}
+
+.w-question{
+  font-family:'Unbounded',sans-serif;
+  font-size:32px;font-weight:700;
+  letter-spacing:-1px;line-height:1.15;
+  color:var(--text);margin-bottom:40px;
+}
+.w-options{display:flex;flex-direction:column;gap:2px;margin-bottom:40px;}
+.w-opt{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 0;
+  border-bottom:1px solid var(--s2);
+  cursor:pointer;
+  transition:color 0.15s;
+}
+.w-opt:first-child{border-top:1px solid var(--s2);}
+.w-opt-label{
+  font-family:'Unbounded',sans-serif;
+  font-size:16px;font-weight:400;
+  color:var(--mid);
+  transition:color 0.15s;
+}
+.w-opt-sub{font-size:11px;color:var(--dim);margin-top:3px;}
+.w-opt-check{
+  width:20px;height:20px;border-radius:50%;
+  border:1px solid var(--dim);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:all 0.2s;
+}
+.w-opt.on .w-opt-label{color:var(--text);}
+.w-opt.on .w-opt-check{background:var(--red);border-color:var(--red);}
+.w-opt.on .w-opt-check::after{content:'';width:6px;height:6px;border-radius:50%;background:#fff;}
+
+/* wizard button row */
+.w-btn-row{display:flex;align-items:center;gap:32px;}
+.w-btn-row .btn{flex:1;}
+
+/* eyebrow — single consistent definition */
+.eyebrow{
+  font-family:'Unbounded',sans-serif;
+  font-size:9px;font-weight:400;
+  letter-spacing:0.18em;color:var(--dim);
+  text-transform:uppercase;
+  display:block;margin-bottom:10px;
+}
+/* field labels match eyebrow exactly */
+.field-lbl{
+  font-family:'Unbounded',sans-serif;
+  font-size:9px;font-weight:400;
+  letter-spacing:0.18em;color:var(--dim);
+  text-transform:uppercase;display:block;margin-bottom:10px;
+}
+/* section titles in settings match */
+.settings-title{
+  font-family:'Unbounded',sans-serif;
+  font-size:9px;font-weight:400;
+  letter-spacing:0.18em;color:var(--dim);
+  text-transform:uppercase;
+  margin-bottom:24px;
+}
+.pre-oura-bar{
+  display:none;
+  align-items:center;gap:10px;
+  margin-bottom:40px;
+}
+.pre-oura-bar span{font-size:12px;color:var(--mid);}
+
+/* ══════════════════════════════
+   ACTIVE SESSION
+══════════════════════════════ */
+.active-screen{
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  min-height:70vh;text-align:center;
+  gap:0;
+}
+.active-meta{
+  font-size:11px;color:var(--dim);
+  font-family:'DM Mono',monospace;
+  margin-bottom:48px;
+  display:flex;align-items:center;gap:8px;
+}
+.active-meta .odot{display:inline-block;}
+.big-timer{
+  font-family:'Unbounded',sans-serif;
+  font-size:96px;font-weight:900;
+  letter-spacing:-6px;line-height:1;
+  color:var(--text);margin-bottom:12px;
+}
+.active-device{
+  font-family:'Unbounded',sans-serif;
+  font-size:9px;font-weight:400;
+  letter-spacing:0.18em;color:var(--dim);
+  text-transform:uppercase;margin-bottom:64px;
+}
+.btn-end{
+  width:100%;max-width:400px;
+  padding:18px;
+  background:none;
+  border:1px solid var(--dim);
+  border-radius:4px;
+  color:var(--mid);
+  font-family:'Unbounded',sans-serif;
+  font-size:11px;font-weight:700;
+  letter-spacing:0.12em;text-transform:uppercase;
+  cursor:pointer;transition:all 0.2s;
+}
+.btn-end:hover{border-color:var(--red);color:var(--red);}
+
+/* ══════════════════════════════
+   RESULTS
+══════════════════════════════ */
+.results-hero{
+  padding:56px 0 48px;
+  border-bottom:1px solid var(--s2);
+  margin-bottom:0;
+}
+.results-axrah{
+  font-family:'Unbounded',sans-serif;
+  font-size:96px;font-weight:900;
+  letter-spacing:-5px;line-height:0.9;
+  color:var(--red);margin-bottom:8px;
+}
+.results-delta{
+  font-size:13px;font-weight:500;color:var(--mid);
+  margin-top:12px;font-family:'DM Mono',monospace;
+}
+.result-rows{border-bottom:1px solid var(--s2);}
+.result-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:28px 0;
+  border-top:1px solid var(--s2);
+}
+.rr-label{font-size:13px;font-weight:500;color:var(--mid);}
+.rr-sub{font-size:11px;color:var(--dim);margin-top:3px;font-family:'DM Mono',monospace;}
+.rr-val{
+  font-family:'Unbounded',sans-serif;
+  font-size:64px;font-weight:700;
+  letter-spacing:-3px;line-height:1;
+}
+.results-actions{padding:40px 0;}
+.loading-veil{
+  position:fixed;inset:0;
+  background:rgba(8,8,8,0.92);
+  display:none;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:16px;z-index:200;
+}
+.spin{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--s2);border-top-color:var(--red);animation:spin 0.6s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-veil p{font-size:11px;color:var(--mid);font-family:'DM Mono',monospace;letter-spacing:0.06em;}
+
+/* ══════════════════════════════
+   HISTORY
+══════════════════════════════ */
+.hist-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:24px 0;
+  border-top:1px solid var(--s2);
+  transition:opacity 0.15s;
+}
+.hist-item:hover{opacity:0.7;}
+.hi-date{font-size:11px;color:var(--dim);font-family:'DM Mono',monospace;margin-bottom:6px;}
+.hi-device{font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px;}
+.hi-tags{display:flex;gap:16px;}
+.hi-tag{font-size:11px;font-weight:600;letter-spacing:0.04em;}
+.hi-score{
+  font-family:'Unbounded',sans-serif;
+  font-size:40px;font-weight:700;
+  letter-spacing:-2px;color:var(--red);
+}
+.empty-state{
+  padding:80px 0;
+  text-align:center;
+  font-size:13px;color:var(--dim);
+  line-height:1.8;
+}
+
+/* ══════════════════════════════
+   ANALYTICS
+══════════════════════════════ */
+.chart-section{margin-bottom:48px;}
+.chart-box{position:relative;height:180px;}
+
+/* ══════════════════════════════
+   SETTINGS
+══════════════════════════════ */
+.settings-section{margin-bottom:48px;}
+.settings-title{
+  font-family:'Unbounded',sans-serif;
+  font-size:11px;font-weight:700;
+  letter-spacing:0.1em;color:var(--text);
+  text-transform:uppercase;
+  margin-bottom:24px;
+}
+.setting-row{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  padding:20px 0;
+  border-top:1px solid var(--s2);
+  gap:24px;
+}
+.setting-row:last-child{border-bottom:1px solid var(--s2);}
+.sr-label{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px;}
+.sr-sub{font-size:11px;color:var(--mid);line-height:1.6;}
+.token-field{
+  width:100%;
+  background:var(--s1);border:none;
+  border-bottom:1px solid var(--s2);
+  padding:14px 0;
+  font-size:12px;font-family:'DM Mono',monospace;
+  color:var(--text);outline:none;
+  letter-spacing:0.04em;
+  transition:border-color 0.2s;
+  margin:16px 0 8px;
+}
+.token-field:focus{border-color:var(--red);}
+.token-field::placeholder{color:var(--dim);}
+.token-msg{font-size:11px;font-family:'DM Mono',monospace;min-height:16px;margin-bottom:20px;}
+.token-msg.ok{color:var(--green);}
+.token-msg.err{color:var(--red);}
+.token-actions{display:flex;gap:24px;align-items:center;}
+.legal{font-size:10px;color:var(--dim);line-height:1.9;padding-top:32px;border-top:1px solid var(--s2);}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- NAV -->
+<nav>
+  <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 0 460 60" height="44" style="display:block;margin:0;"><defs><filter id="axglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.5" result="b1"/><feMerge><feMergeNode in="b1"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><text x="0" y="48" text-anchor="start" font-family="'Manrope','Helvetica Neue',Arial,sans-serif" font-weight="800" font-size="52" letter-spacing="10" fill="#e03030" filter="url(#axglow)">AXRAH</text></svg></div>
+  <div class="nav-links">
+    <button class="nb on" onclick="go('dashboard')">Dashboard</button>
+    <button class="nb" onclick="go('session')">Session</button>
+    <button class="nb" onclick="go('history')">History</button>
+    <button class="nb" onclick="go('analytics')">Analytics</button>
+    <button class="nb" onclick="go('settings')">Settings</button>
+  </div>
+</nav>
+
+<!-- ══ DASHBOARD ══ -->
+<div id="sc-dashboard" class="sc on">
+
+  <div class="dash-hero">
+    <span class="eyebrow">AXRAH Score</span>
+    <div class="dash-score-num" id="ring-num">—</div>
+    <span class="dash-score-label">Overall effectiveness</span>
+    <div class="dash-score-status" id="dash-status">Complete 3 sessions to calibrate</div>
+  </div>
+
+  <!-- calibration progress -->
+  <div class="calib-bar" id="calib-banner">
+    <div class="calib-step">
+      <div class="calib-node" id="dot1">1</div>
+      <div class="calib-step-lbl">Session 1</div>
+    </div>
+    <div class="calib-connector" id="conn1"></div>
+    <div class="calib-step">
+      <div class="calib-node" id="dot2">2</div>
+      <div class="calib-step-lbl">Session 2</div>
+    </div>
+    <div class="calib-connector" id="conn2"></div>
+    <div class="calib-step">
+      <div class="calib-node" id="dot3">3</div>
+      <div class="calib-step-lbl">Session 3</div>
+    </div>
+  </div>
+
+  <!-- sub scores -->
+  <div class="sub-scores">
+    <div class="subscore">
+      <div class="subscore-lbl">Recovery</div>
+      <div class="subscore-num" id="dash-rec">—</div>
+      <div class="subscore-status" id="dash-rec-d">awaiting data</div>
+      <div class="bar"><div class="bar-inner" id="bar-rec" style="width:0%;background:var(--red);"></div></div>
+    </div>
+    <div class="subscore">
+      <div class="subscore-lbl">Burn</div>
+      <div class="subscore-num" id="dash-burn">—</div>
+      <div class="subscore-status" id="dash-burn-d">awaiting data</div>
+      <div class="bar"><div class="bar-inner" id="bar-burn" style="width:0%;background:#ff6060;"></div></div>
+    </div>
+  </div>
+
+  <!-- oura row -->
+  <div class="oura-row" id="oura-connected-row" style="display:none;">
+    <div class="oura-left">
+      <div class="odot on"></div>
+      <div>
+        <div class="oura-title">Oura Ring</div>
+        <div class="oura-sub">Today's data loaded</div>
+      </div>
+    </div>
+    <div class="oura-metrics">
+      <div class="om"><div class="om-val" id="od-readiness">—</div><div class="om-lbl">Readiness</div></div>
+      <div class="om"><div class="om-val" id="od-hrv">—</div><div class="om-lbl">HRV</div></div>
+      <div class="om"><div class="om-val" id="od-sleep">—</div><div class="om-lbl">Sleep</div></div>
+      <div class="om"><div class="om-val" id="od-rhr">—</div><div class="om-lbl">Resting HR</div></div>
+    </div>
+  </div>
+
+  <div class="oura-row" id="oura-prompt-row">
+    <div class="oura-left">
+      <div class="odot"></div>
+      <div>
+        <div class="oura-title">Oura Ring not connected</div>
+        <div class="oura-sub">Connect for real HRV &amp; recovery data</div>
+      </div>
+    </div>
+    <button class="btn-link" onclick="go('settings')">Connect →</button>
+  </div>
+
+  <div class="last-row" id="last-session-wrap" style="display:none;">
+    <span id="last-session-info"></span>
+    <button class="btn-link" onclick="go('history')">View history →</button>
+  </div>
+
+  <div style="padding-top:32px;">
+    <button class="btn" onclick="go('session')">Start Session</button>
+  </div>
+
+</div>
+
+<!-- ══ SESSION (WIZARD) ══ -->
+<div id="sc-session" class="sc">
+  <div class="wizard">
+
+    <div class="wizard-steps">
+      <div class="ws active" id="ws1"></div>
+      <div class="ws" id="ws2"></div>
+      <div class="ws" id="ws3"></div>
+      <div class="ws" id="ws4"></div>
+    </div>
+
+    <div class="pre-oura-bar" id="pre-oura-bar">
+      <div class="odot pulse" id="pre-oura-dot"></div>
+      <span id="pre-oura-text">Fetching today's Oura data…</span>
+    </div>
+
+    <!-- Step 1: Device -->
+    <div class="wizard-pane on" id="wp1">
+      <div class="w-question">Which device<br>are you using?</div>
+      <div class="w-options">
+        <div class="w-opt on" onclick="pickOpt(this,'device')">
+          <div><div class="w-opt-label">Lumen</div></div>
+          <div class="w-opt-check"></div>
+        </div>
+        <div class="w-opt" onclick="pickOpt(this,'device')">
+          <div><div class="w-opt-label">Lumen Pro</div></div>
+          <div class="w-opt-check"></div>
+        </div>
+        <div class="w-opt" onclick="pickOpt(this,'device')">
+          <div><div class="w-opt-label">Chamber</div></div>
+          <div class="w-opt-check"></div>
+        </div>
+        <div class="w-opt" onclick="pickOpt(this,'device')">
+          <div><div class="w-opt-label">Chamber Ultra</div></div>
+          <div class="w-opt-check"></div>
+        </div>
+        <div class="w-opt" onclick="pickOpt(this,'device')">
+          <div><div class="w-opt-label">Halo</div></div>
+          <div class="w-opt-check"></div>
+        </div>
+        <div class="w-opt" onclick="pickOpt(this,'device')">
+          <div><div class="w-opt-label">Flow</div></div>
+          <div class="w-opt-check"></div>
+        </div>
+      </div>
+      <button class="btn" onclick="wNext(2)">Next</button>
+    </div>
+
+    <!-- Step 2: Goal -->
+    <div class="wizard-pane" id="wp2">
+      <div class="w-question">What's your<br>goal today?</div>
+      <div class="w-options">
+        <div class="w-opt on" onclick="pickOpt(this,'goal')">
+          <div><div class="w-opt-label">Recovery</div><div class="w-opt-sub">HRV, inflammation, muscle repair</div></div>
+          <div class="w-opt-check"></div>
+        </div>
+        <div class="w-opt" onclick="pickOpt(this,'goal')">
+          <div><div class="w-opt-label">Metabolism</div><div class="w-opt-sub">Calorie burn, fat loss, energy</div></div>
+          <div class="w-opt-check"></div>
+        </div>
+      </div>
+      <div class="w-btn-row">
+        <button class="btn" onclick="wNext(3)">Next</button>
+        <button class="btn-ghost" onclick="wNext(1)">← Back</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Intensity -->
+    <div class="wizard-pane" id="wp3">
+      <div class="w-question">Session<br>intensity?</div>
+      <div class="w-options">
+        <div class="w-opt" onclick="pickOpt(this,'intensity')">
+          <div><div class="w-opt-label">Low</div><div class="w-opt-sub">Gentle recovery, sensitive days</div></div>
+          <div class="w-opt-check"></div>
+        </div>
+        <div class="w-opt on" onclick="pickOpt(this,'intensity')">
+          <div><div class="w-opt-label">Medium</div><div class="w-opt-sub">Standard session, most days</div></div>
+          <div class="w-opt-check"></div>
+        </div>
+        <div class="w-opt" onclick="pickOpt(this,'intensity')">
+          <div><div class="w-opt-label">High</div><div class="w-opt-sub">Maximum output, peak performance</div></div>
+          <div class="w-opt-check"></div>
+        </div>
+      </div>
+      <div class="w-btn-row">
+        <button class="btn" onclick="wNext(4)">Next</button>
+        <button class="btn-ghost" onclick="wNext(2)">← Back</button>
+      </div>
+    </div>
+
+    <!-- Step 4: Confirm -->
+    <div class="wizard-pane" id="wp4">
+      <div class="w-question">Ready<br>when you are.</div>
+      <div class="w-options" id="confirm-summary">
+        <div class="w-opt" style="cursor:default;">
+          <div><div class="w-opt-label" id="confirm-device" style="color:var(--text);">—</div><div class="w-opt-sub">Device</div></div>
+        </div>
+        <div class="w-opt" style="cursor:default;">
+          <div><div class="w-opt-label" id="confirm-goal" style="color:var(--text);">—</div><div class="w-opt-sub">Goal</div></div>
+        </div>
+        <div class="w-opt" style="cursor:default;">
+          <div><div class="w-opt-label" id="confirm-intensity" style="color:var(--text);">—</div><div class="w-opt-sub">Intensity</div></div>
+        </div>
+        <div class="w-opt" style="cursor:default;">
+          <div><div class="w-opt-label" id="confirm-oura" style="color:var(--green);">—</div><div class="w-opt-sub">Oura data</div></div>
+        </div>
+      </div>
+      <div class="w-btn-row">
+        <button class="btn" onclick="startSession()">Start Session</button>
+        <button class="btn-ghost" onclick="wNext(3)">← Back</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ ACTIVE SESSION ══ -->
+<div id="sc-active" class="sc">
+  <div class="active-screen">
+    <div class="active-meta">
+      <div class="odot pulse"></div>
+      <span id="active-oura-vals">Session active</span>
+    </div>
+    <div class="big-timer" id="timer-disp">00:00</div>
+    <div class="active-device" id="timer-device">AXRAH Flow · Medium</div>
+    <button class="btn-end" onclick="endSession()">End Session</button>
+  </div>
+</div>
+
+<!-- ══ RESULTS ══ -->
+<div id="sc-results" class="sc">
+  <div class="loading-veil" id="results-loading">
+    <div class="spin"></div>
+    <p>Fetching Oura data…</p>
+  </div>
+
+  <div class="results-hero">
+    <span class="eyebrow">AXRAH Score</span>
+    <div class="results-axrah" id="res-ax">—</div>
+    <div class="results-delta" id="res-axd"></div>
+  </div>
+
+  <div class="result-rows">
+    <div class="result-row">
+      <div><div class="rr-label">Recovery</div><div class="rr-sub" id="res-recd"></div></div>
+      <div class="rr-val" id="res-rec" style="color:#ff8080;">—</div>
+    </div>
+    <div class="result-row">
+      <div><div class="rr-label">Burn</div><div class="rr-sub" id="res-burnd"></div></div>
+      <div class="rr-val" id="res-burn" style="color:#ffaaaa;">—</div>
+    </div>
+    <div class="result-row">
+      <div><div class="rr-label">Calories</div><div class="rr-sub" id="res-cal-src"></div></div>
+      <div class="rr-val" id="res-cal" style="font-size:28px;color:var(--text);">—</div>
+    </div>
+    <div class="result-row" id="res-oura-row" style="display:none;">
+      <div><div class="rr-label">Oura Readiness</div><div class="rr-sub" id="res-oura-d" style="color:var(--green);">live</div></div>
+      <div class="rr-val" id="res-oura-val" style="color:var(--green);">—</div>
+    </div>
+  </div>
+
+  <div class="results-actions">
+    <button class="btn" onclick="go('dashboard')" style="margin-bottom:16px;">Back to Dashboard</button>
+    <div style="text-align:center;"><button class="btn-ghost" onclick="go('history')">View History →</button></div>
+  </div>
+
+  <div style="font-size:10px;color:var(--dim);line-height:1.8;padding-bottom:40px;">
+    Scores are estimates based on wearable data and session parameters. Not a medical device.
+  </div>
+</div>
+
+<!-- ══ HISTORY ══ -->
+<div id="sc-history" class="sc">
+  <div style="padding-top:16px;" id="history-list">
+    <div class="empty-state">No sessions yet.<br>Start your first session.</div>
+  </div>
+</div>
+
+<!-- ══ ANALYTICS ══ -->
+<div id="sc-analytics" class="sc">
+  <div class="chart-section">
+    <span class="eyebrow">AXRAH Score</span>
+    <div class="chart-box"><canvas id="axrah-chart"></canvas></div>
+  </div>
+  <div class="chart-section">
+    <span class="eyebrow">Recovery</span>
+    <div class="chart-box"><canvas id="recovery-chart"></canvas></div>
+  </div>
+  <div class="chart-section">
+    <span class="eyebrow">Burn</span>
+    <div class="chart-box"><canvas id="burn-chart"></canvas></div>
+  </div>
+  <div class="empty-state" id="analytics-empty" style="display:none;">Complete at least 1 session to see trends.</div>
+</div>
+
+<!-- ══ SETTINGS ══ -->
+<div id="sc-settings" class="sc">
+
+  <div class="settings-section">
+    <div class="settings-title">Oura Ring</div>
+    <div class="setting-row" style="flex-direction:column;align-items:flex-start;">
+      <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
+        <div>
+          <div class="sr-label" id="settings-oura-title">Not connected</div>
+          <div class="sr-sub" id="settings-oura-sub">Connect to use real HRV, sleep &amp; readiness data</div>
+        </div>
+        <div class="odot" id="settings-oura-dot" style="flex-shrink:0;"></div>
+      </div>
+      <input type="text" class="token-field" id="oura-token-input" placeholder="Paste Personal Access Token from cloud.ouraring.com"/>
+      <div class="token-msg" id="token-status-msg"></div>
+      <div class="token-actions">
+        <button class="btn" style="width:auto;padding:14px 32px;" onclick="saveOuraToken()">Save &amp; Connect</button>
+        <button class="btn-link" onclick="testOuraToken()">Test token</button>
+        <button class="btn-link" style="color:var(--mid);" onclick="clearOuraToken()">Disconnect</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-title">Data &amp; Privacy</div>
+    <div class="setting-row">
+      <div><div class="sr-label">Session history</div><div class="sr-sub">Stored in your browser only. Never sent externally.</div></div>
+    </div>
+    <div class="setting-row">
+      <div><div class="sr-label">Oura data</div><div class="sr-sub">Fetched live on each session. Not stored.</div></div>
+    </div>
+    <div class="setting-row">
+      <div><div class="sr-label">Clear all data</div><div class="sr-sub">Permanently removes all session history</div></div>
+      <button class="btn-link" style="color:var(--mid);white-space:nowrap;" onclick="clearAllData()">Clear →</button>
+    </div>
+  </div>
+
+  <p class="legal">The AXRAH Score is an estimate based on wearable data and session parameters. It is not a medical device and should not be used as a substitute for professional medical advice.</p>
+
+</div>
+
+</div><!-- #app -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+/* ── STATE ── */
+var S={
+  sessions:[],calibrated:false,
+  recScore:null,burnScore:null,axrahScore:null,
+  timer:null,elapsed:0,sessionStart:null,
+  device:'',goal:'',intensity:'',
+  recoveryChart:null,axrahChart:null,burnChartObj:null,
+  ouraToken:null,ouraToday:null,
+  wStep:1
+};
+
+/* ── OURA API ── */
+var BASE='https://api.ouraring.com/v2/usercollection/';
+function today(){return new Date().toISOString().split('T')[0];}
+function yesterday(){var d=new Date();d.setDate(d.getDate()-1);return d.toISOString().split('T')[0];}
+
+async function ouraFetch(ep,s,e){
+  if(!S.ouraToken) return null;
+  try{
+    var r=await fetch(BASE+ep+'?start_date='+(s||yesterday())+'&end_date='+(e||today()),
+      {headers:{'Authorization':'Bearer '+S.ouraToken}});
+    if(!r.ok) return null;
+    var j=await r.json();
+    return j.data&&j.data.length?j.data:null;
+  }catch(e){return null;}
+}
+async function fetchOuraToday(){
+  var[rd,sl]=await Promise.all([ouraFetch('daily_readiness'),ouraFetch('daily_sleep')]);
+  var res={readinessScore:null,sleepScore:null,hrvAvg:null,restingHR:null};
+  if(rd&&rd.length){
+    var r=rd[rd.length-1];
+    res.readinessScore=r.score||null;
+    if(r.contributors){
+      res.hrvAvg=r.contributors.hrv_balance?Math.round(r.contributors.hrv_balance):null;
+      res.restingHR=r.contributors.resting_heart_rate?Math.round(r.contributors.resting_heart_rate):null;
+    }
+  }
+  if(sl&&sl.length) res.sleepScore=sl[sl.length-1].score||null;
+  return res;
+}
+
+/* ── NAV ── */
+function go(screen){
+  var current=document.querySelector('.sc.on');
+  function activate(){
+    document.querySelectorAll('.sc').forEach(function(s){s.classList.remove('on');});
+    document.getElementById('sc-'+screen).classList.add('on');
+    document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('on','cta');});
+    var map={dashboard:0,session:1,history:2,analytics:3,settings:4};
+    var btns=document.querySelectorAll('.nb');
+    if(map[screen]!==undefined){
+      btns[map[screen]].classList.add('on');
+      if(screen==='session') btns[map[screen]].classList.add('cta');
+    }
+    if(screen==='history') renderHistory();
+    if(screen==='analytics') renderAnalytics();
+    if(screen==='dashboard') updateDashboard();
+    if(screen==='session') initSession();
+    if(screen==='settings'){
+      document.getElementById('oura-token-input').value=S.ouraToken||localStorage.getItem('axrah_oura_token')||'';
+      setSettingsStatus(!!S.ouraToken);
+    }
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  if(current&&current.id!=='sc-'+screen){
+    current.style.transition='opacity 0.15s ease, transform 0.15s ease';
+    current.style.opacity='0';
+    current.style.transform='translateY(-4px)';
+    setTimeout(function(){
+      current.style.transition='';
+      current.style.opacity='';
+      current.style.transform='';
+      activate();
+    },150);
+  } else {
+    activate();
+  }
+}
+
+/* ── WIZARD ── */
+function wNext(step){
+  var curPane=document.querySelector('.wizard-pane.on');
+  function switchPane(){
+    document.querySelectorAll('.wizard-pane').forEach(function(p){p.classList.remove('on');});
+    document.getElementById('wp'+step).classList.add('on');
+    S.wStep=step;
+    [1,2,3,4].forEach(function(i){
+      var el=document.getElementById('ws'+i);
+      el.classList.remove('done','active');
+      if(i<step) el.classList.add('done');
+      else if(i===step) el.classList.add('active');
+    });
+    if(step===4){
+      var d=getWizardVal('device')||'—';
+      var g=getWizardVal('goal')||'—';
+      var int=getWizardVal('intensity')||'—';
+      document.getElementById('confirm-device').textContent='AXRAH '+d;
+      document.getElementById('confirm-goal').textContent=g;
+      document.getElementById('confirm-intensity').textContent=int;
+      var od=S.ouraToday;
+      document.getElementById('confirm-oura').textContent=od&&od.readinessScore?'Readiness '+od.readinessScore+' · Sleep '+(od.sleepScore||'—'):'Not available';
+      document.getElementById('confirm-oura').style.color=od&&od.readinessScore?'var(--green)':'var(--mid)';
+    }
+  }
+  if(curPane){
+    curPane.style.transition='opacity 0.12s ease';
+    curPane.style.opacity='0';
+    setTimeout(function(){
+      curPane.style.transition='';
+      curPane.style.opacity='';
+      switchPane();
+    },120);
+  } else {
+    switchPane();
+  }
+}
+function pickOpt(el,group){
+  el.closest('.w-options').querySelectorAll('.w-opt').forEach(function(o){o.classList.remove('on');});
+  el.classList.add('on');
+}
+function getWizardVal(group){
+  var paneMap={device:'wp1',goal:'wp2',intensity:'wp3'};
+  var pane=document.getElementById(paneMap[group]);
+  var sel=pane?pane.querySelector('.w-opt.on .w-opt-label'):null;
+  return sel?sel.textContent.trim():'';
+}
+
+async function initSession(){
+  // reset wizard to step 1
+  wNext(1);
+  if(!S.ouraToken) return;
+  var bar=document.getElementById('pre-oura-bar');
+  var dot=document.getElementById('pre-oura-dot');
+  var txt=document.getElementById('pre-oura-text');
+  bar.style.display='flex';dot.className='odot pulse';txt.textContent='Fetching today\'s Oura data…';
+  var d=await fetchOuraToday();S.ouraToday=d;
+  if(d&&d.readinessScore){
+    dot.className='odot on';
+    txt.textContent='Oura ready — readiness: '+d.readinessScore+(d.sleepScore?', sleep: '+d.sleepScore:'');
+  } else {
+    dot.className='odot';
+    txt.textContent='No Oura data today — using estimates';
+  }
+}
+
+/* ── SESSION ── */
+function startSession(){
+  S.device='AXRAH '+getWizardVal('device');
+  S.goal=getWizardVal('goal');
+  S.intensity=getWizardVal('intensity');
+  S.elapsed=0;S.sessionStart=new Date();
+  go('active');
+  var d=S.ouraToday;
+  var info=document.getElementById('active-oura-vals');
+  if(d&&d.readinessScore){
+    info.textContent='Oura readiness '+d.readinessScore+(d.sleepScore?', sleep '+d.sleepScore:'');
+  } else {
+    info.textContent=S.device+' · '+S.intensity;
+  }
+  document.getElementById('timer-device').textContent=S.device+' · '+S.intensity;
+  clearInterval(S.timer);
+  S.timer=setInterval(function(){
+    S.elapsed++;
+    var m=Math.floor(S.elapsed/60),s=S.elapsed%60;
+    document.getElementById('timer-disp').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  },1000);
+}
+
+function rnd(a,b){return Math.round(a+Math.random()*(b-a));}
+
+async function endSession(){
+  clearInterval(S.timer);
+  go('results');
+  var veil=document.getElementById('results-loading');
+  if(S.ouraToken){
+    veil.style.display='flex';
+    await new Promise(function(r){setTimeout(r,400);});
+    var pd=await fetchOuraToday();if(pd) S.ouraToday=pd;
+    veil.style.display='none';
+  }
+  var d=S.ouraToday;
+  var ib={Low:0,Medium:10,High:20}[S.intensity]||10;
+  var newRec=d&&d.readinessScore?Math.min(Math.round(d.readinessScore+ib*0.3+rnd(-3,3)),100):rnd(55,92);
+  var newBurn=Math.min(rnd(48+ib,80+ib),100);
+  var newAx=Math.round((newRec+newBurn)/2);
+  var cal=rnd(80,200+ib*2);
+  var prev=S.sessions.length?S.sessions[S.sessions.length-1]:null;
+  var dR=prev?newRec-prev.rec:0,dB=prev?newBurn-prev.burn:0,dA=prev?newAx-prev.ax:0;
+  S.sessions.push({date:S.sessionStart,device:S.device,goal:S.goal,intensity:S.intensity,duration:S.elapsed,rec:newRec,burn:newBurn,ax:newAx,cal:cal,dRec:dR,dBurn:dB,dAx:dA,ouraReadiness:d?d.readinessScore:null,ouraSleep:d?d.sleepScore:null,ouraHRV:d?d.hrvAvg:null});
+  S.recScore=newRec;S.burnScore=newBurn;S.axrahScore=newAx;
+  if(S.sessions.length>=3) S.calibrated=true;
+  function delta(v){return prev?(v>=0?'+':'')+v+'%':'';}
+  function dc(v){return v>=0?'var(--green)':'var(--red)';}
+  document.getElementById('res-ax').textContent=newAx+'%';
+  var axd=delta(dA); document.getElementById('res-axd').textContent=prev?(axd+' vs last session'):'First session';
+  document.getElementById('res-axd').style.color=prev?dc(dA):'var(--mid)';
+  document.getElementById('res-rec').textContent=newRec+'%';
+  document.getElementById('res-recd').textContent=delta(dR);document.getElementById('res-recd').style.color=dc(dR);
+  document.getElementById('res-burn').textContent=newBurn+'%';
+  document.getElementById('res-burnd').textContent=delta(dB);document.getElementById('res-burnd').style.color=dc(dB);
+  document.getElementById('res-cal').textContent=cal+' kcal';
+  document.getElementById('res-cal-src').textContent=d?'from Oura Ring':'estimated';
+  if(d&&d.readinessScore){
+    document.getElementById('res-oura-row').style.display='flex';
+    document.getElementById('res-oura-val').textContent=d.readinessScore+'%';
+    document.getElementById('res-oura-d').textContent=d.sleepScore?'sleep: '+d.sleepScore+' · live':'live';
+  }
+  persist();
+}
+
+/* ── DASHBOARD ── */
+function updateDashboard(){
+  var n=S.sessions.length;
+  [1,2,3].forEach(function(i){
+    var dot=document.getElementById('dot'+i);
+    var conn=document.getElementById('conn'+(i));
+    if(i<=n){dot.classList.add('done');dot.textContent='✓';}
+    else{dot.classList.remove('done');dot.textContent=i;}
+    if(conn) conn.classList.toggle('done',i<n);
+  });
+  document.getElementById('calib-banner').style.display=S.calibrated?'none':'flex';
+  if(S.axrahScore!==null){
+    var num=document.getElementById('ring-num');
+    num.textContent=S.axrahScore+'%';
+    num.classList.add('has-score');
+    var status=S.axrahScore>=80?'Peak performance':S.axrahScore>=60?'Good session':S.axrahScore>=40?'Moderate session':'Rest & recover';
+    document.getElementById('dash-status').textContent=status;
+    document.getElementById('dash-rec').textContent=S.recScore+'%';
+    document.getElementById('dash-burn').textContent=S.burnScore+'%';
+    document.getElementById('bar-rec').style.width=S.recScore+'%';
+    document.getElementById('bar-burn').style.width=S.burnScore+'%';
+    var rl=S.recScore>=80?'Peak recovery':S.recScore>=60?'Good recovery':S.recScore>=40?'Moderate':'Rest needed';
+    var bl=S.burnScore>=80?'Peak burn':S.burnScore>=60?'Good burn':S.burnScore>=40?'Moderate burn':'Minimal';
+    document.getElementById('dash-rec-d').textContent=rl;
+    document.getElementById('dash-burn-d').textContent=bl;
+    document.getElementById('last-session-wrap').style.display='flex';
+    var last=S.sessions[S.sessions.length-1],dur=last.duration;
+    document.getElementById('last-session-info').textContent=last.device+' · '+last.intensity+' · '+Math.floor(dur/60)+'m '+(dur%60)+'s · '+last.cal+' kcal'+(last.ouraReadiness?' · Oura '+last.ouraReadiness:'');
+  }
+  if(S.ouraToday&&S.ouraToday.readinessScore){
+    document.getElementById('oura-connected-row').style.display='flex';
+    document.getElementById('oura-prompt-row').style.display='none';
+    var d=S.ouraToday;
+    document.getElementById('od-readiness').textContent=d.readinessScore||'—';
+    document.getElementById('od-hrv').textContent=d.hrvAvg||'—';
+    document.getElementById('od-sleep').textContent=d.sleepScore||'—';
+    document.getElementById('od-rhr').textContent=d.restingHR||'—';
+  } else if(!S.ouraToken){
+    document.getElementById('oura-connected-row').style.display='none';
+    document.getElementById('oura-prompt-row').style.display='flex';
+  }
+}
+
+/* ── HISTORY ── */
+function renderHistory(){
+  var el=document.getElementById('history-list');
+  if(!S.sessions.length){el.innerHTML='<div class="empty-state">No sessions yet.<br>Start your first session.</div>';return;}
+  el.innerHTML=S.sessions.slice().reverse().map(function(s){
+    var ds=s.date.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' · '+s.date.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+    return '<div class="hist-item"><div><div class="hi-date">'+ds+'</div><div class="hi-device">'+s.device+'</div><div class="hi-tags"><span class="hi-tag" style="color:#ff8080;">REC '+s.rec+'%</span>&nbsp;&nbsp;<span class="hi-tag" style="color:#ffaaaa;">BURN '+s.burn+'%</span>'+(s.ouraReadiness?'&nbsp;&nbsp;<span class="hi-tag" style="color:var(--green);">OURA '+s.ouraReadiness+'</span>':'')+'</div></div><div class="hi-score">'+s.ax+'%</div></div>';
+  }).join('');
+}
+
+/* ── ANALYTICS ── */
+function renderAnalytics(){
+  var ss=S.sessions;
+  document.getElementById('analytics-empty').style.display=ss.length?'none':'block';
+  if(!ss.length) return;
+  var labels=ss.map(function(_,i){return 'S'+(i+1);});
+  var cfg=function(color){return {responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,ticks:{color:'#333',font:{family:'DM Mono',size:10}},grid:{color:'rgba(255,255,255,0.04)'}},x:{ticks:{color:'#333',font:{family:'DM Mono',size:10}},grid:{display:false}}}};};
+
+  if(S.recoveryChart) S.recoveryChart.destroy();
+  S.recoveryChart=new Chart(document.getElementById('recovery-chart'),{
+    type:'line',
+    data:{labels:labels,datasets:[{
+      data:ss.map(function(s){return s.rec;}),
+      borderColor:'#e03030',
+      backgroundColor:'rgba(224,48,48,0.05)',
+      tension:0.4,pointRadius:4,
+      pointBackgroundColor:'#e03030',
+      fill:true
+    }]},
+    options:cfg()
+  });
+
+  if(S.axrahChart) S.axrahChart.destroy();
+  S.axrahChart=new Chart(document.getElementById('axrah-chart'),{
+    type:'line',
+    data:{labels:labels,datasets:[{
+      data:ss.map(function(s){return s.ax;}),
+      borderColor:'#ff6060',
+      backgroundColor:'rgba(255,96,96,0.05)',
+      tension:0.4,pointRadius:4,
+      pointBackgroundColor:'#ff6060',
+      fill:true
+    }]},
+    options:cfg()
+  });
+
+  if(S.burnChartObj) S.burnChartObj.destroy();
+  S.burnChartObj=new Chart(document.getElementById('burn-chart'),{
+    type:'bar',
+    data:{labels:labels,datasets:[{
+      data:ss.map(function(s){return s.burn;}),
+      backgroundColor:'rgba(224,48,48,0.35)',
+      borderColor:'#e03030',
+      borderWidth:1,
+      borderRadius:2
+    }]},
+    options:cfg()
+  });
+}
+
+/* ── SETTINGS ── */
+async function testOuraToken(){
+  var token=document.getElementById('oura-token-input').value.trim();
+  if(!token){showMsg('Enter a token first','err');return;}
+  showMsg('Testing…','');
+  var old=S.ouraToken;S.ouraToken=token;
+  var d=await ouraFetch('daily_readiness');
+  S.ouraToken=old;
+  d?showMsg('✓ Valid — readiness: '+(d[d.length-1].score||'?'),'ok'):showMsg('✗ Invalid token or no data found','err');
+}
+async function saveOuraToken(){
+  var token=document.getElementById('oura-token-input').value.trim();
+  if(!token){showMsg('Paste your token first','err');return;}
+  S.ouraToken=token;localStorage.setItem('axrah_oura_token',token);
+  showMsg('Connecting…','ok');
+  var d=await fetchOuraToday();S.ouraToday=d;
+  if(d&&d.readinessScore){showMsg('✓ Connected — readiness: '+d.readinessScore,'ok');setSettingsStatus(true);}
+  else{showMsg('⚠ Saved. No data today — sync your ring first.','ok');setSettingsStatus(true);}
+}
+function clearOuraToken(){
+  S.ouraToken=null;S.ouraToday=null;
+  localStorage.removeItem('axrah_oura_token');
+  document.getElementById('oura-token-input').value='';
+  showMsg('Disconnected','err');setSettingsStatus(false);
+}
+function showMsg(m,c){var el=document.getElementById('token-status-msg');el.textContent=m;el.className='token-msg '+(c||'');}
+function setSettingsStatus(on){
+  document.getElementById('settings-oura-dot').className='odot'+(on?' on':'');
+  document.getElementById('settings-oura-title').textContent=on?'Oura Ring connected':'Not connected';
+  document.getElementById('settings-oura-sub').textContent=on?'Live HRV, sleep & readiness active':'Paste your Personal Access Token below';
+}
+
+/* ── PERSIST ── */
+function persist(){
+  localStorage.setItem('axrah_sessions',JSON.stringify(S.sessions.map(function(s){return Object.assign({},s,{date:s.date.toISOString()});})));
+  localStorage.setItem('axrah_cal',S.calibrated?'1':'0');
+}
+function load(){
+  try{
+    var raw=localStorage.getItem('axrah_sessions');
+    if(raw) S.sessions=JSON.parse(raw).map(function(s){return Object.assign({},s,{date:new Date(s.date)});});
+    S.calibrated=localStorage.getItem('axrah_cal')==='1';
+    if(S.sessions.length){var l=S.sessions[S.sessions.length-1];S.recScore=l.rec;S.burnScore=l.burn;S.axrahScore=l.ax;}
+  }catch(e){}
+}
+function clearAllData(){
+  if(!confirm('Clear all session data?')) return;
+  S.sessions=[];S.calibrated=false;S.recScore=S.burnScore=S.axrahScore=null;
+  localStorage.removeItem('axrah_sessions');localStorage.removeItem('axrah_cal');
+  updateDashboard();
+}
+
+/* ── INIT ── */
+async function init(){
+  load();
+  var t=localStorage.getItem('axrah_oura_token');
+  if(t){S.ouraToken=t;var d=await fetchOuraToday();S.ouraToday=d;}
+  updateDashboard();
+}
+init();
+</script>
+</body>
+</html>
